@@ -43,6 +43,9 @@ function addNewBookmark(bookmark) {
     newBookmark.appendChild(bookmarkTitle);
     newBookmark.appendChild(bookmarkControls);
 
+    newBookmark.setAttribute("url", bookmark.url);
+    newBookmark.setAttribute("bookmarkId", bookmark.id);
+
     bookmarkSection.appendChild(newBookmark);
     
 }
@@ -55,9 +58,25 @@ function setControlAttributes(src,handler, parentdiv){
 }
 
 function onPlay(event) {
-
+    const ProblemURL = event.target.parentNode.parentNode.getAttribute("url");
+    window.open(ProblemURL, "_blank");
 }
 
 function onDelete(event) {
 
+    bookmarkItem = event.target.parentNode.parentNode;
+    const IdtoREMOVE = bookmarkItem.getAttribute("bookmarkId");
+    bookmarkItem.remove();
+    deleteItemFromStorage(IdtoREMOVE);
+}
+
+function deleteItemFromStorage(IdtoREMOVE) {
+    chrome.storage.sync.get([Problem_Key], (data) => {
+        const currentBookmarks = data[Problem_Key] || [];
+        const updatedBookmarks = currentBookmarks.filter(bookmark => bookmark.id !== IdtoREMOVE);
+        chrome.storage.sync.set({ [Problem_Key]: updatedBookmarks }, () => {
+            console.log("Bookmark removed successfully.");
+        });
+        
+    })
 }
